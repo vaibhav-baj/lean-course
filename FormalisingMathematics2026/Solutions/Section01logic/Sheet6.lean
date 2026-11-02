@@ -131,3 +131,17 @@ example : ¬(P ∧ Q) ↔ ¬P ∨ ¬Q := by
   · rintro (hnP | hnQ) ⟨hP, hQ⟩
     · contradiction
     · apply hnQ; exact hQ
+
+example : ¬(P ∧ Q) ↔ ¬P ∨ ¬Q := by
+  constructor
+  · intro h
+    by_cases hP : P
+    · right
+      intro hQ
+      apply h
+      exact ⟨hP, hQ⟩
+    · left
+      exact hP
+  · rintro (hnP | hnQ) ⟨hP, hQ⟩
+    · contradiction
+    · apply hnQ; exact hQ

@@ -36,10 +36,10 @@ example : P ∧ Q → P := by
   exact left
 
 -- or `rcases` (which is just `obtain` but with a slightly different syntax)
-example : P ∧ Q → P := by
+example : P ∧ Q → Q := by
   intro h
   rcases h with ⟨left, right⟩
-  exact left
+  exact right
 
 /--
 The pattern `intro h` then `rcases h with ...` is so common that it has an abbreviation as
@@ -60,15 +60,46 @@ example : P ∧ Q → P := by
   exact h.1
 
 example : P ∧ Q → Q := by
+  intro h
+  exact h.2
+/-=======================================================-/
+example : P ∧ Q → Q := by
   rintro ⟨hP, hQ⟩
   assumption
-
+--Method 2: `cases` tactic
+example : P ∧ Q → Q := by
+  intro h
+  cases h with
+  | intro hP hQ =>
+    assumption
+--Method 3: `rcases` tactic
+example : P ∧ Q → Q := by
+  intro h
+  rcases h with ⟨hP, hQ⟩
+  assumption
+--Method 4: `obtain` tactic
+example : P ∧ Q → Q := by
+  intro h
+  obtain ⟨hP, hQ⟩ := h
+  assumption
+--Method 5: `obtain` tactic with `by` block
+example : P ∧ Q → Q := by
+  rintro ⟨_, hQ⟩
+  exact hQ
+/-=========================================================================-/
 example : (P → Q → R) → P ∧ Q → R := by
   rintro hPQR ⟨hP, hQ⟩
   apply hPQR
-  · assumption
-  · assumption
-
+  · assumption -- finds hP : P
+  · assumption -- finds hQ : Q
+--Method 2: `rcases` tactic
+example : (P → Q → R) → P ∧ Q → R := by
+  intro hPQR hPQ
+  rcases hPQ with ⟨hP, hQ⟩
+  apply hPQR
+  · assumption -- finds hP : P
+  · assumption -- finds hQ : Q
+--Method 3:
 example : P → Q → P ∧ Q := by
   intro hP hQ
   constructor
@@ -76,7 +107,7 @@ example : P → Q → P ∧ Q := by
   -- We use centre-dots, typed as `\.` to help Lean (and the reader) figure out when we're done
   · assumption
   · assumption
-
+/-=========================================================================-/
 /-- `∧` is symmetric -/
 example : P ∧ Q → Q ∧ P := by
   rintro ⟨hP, hQ⟩

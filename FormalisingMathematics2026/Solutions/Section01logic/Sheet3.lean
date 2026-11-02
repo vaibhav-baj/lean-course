@@ -36,13 +36,20 @@ variable (P Q R : Prop)
 
 example : ¬True → False := by
   intro h
-  change True → False at h -- you don't have to do this
+  change True → False at h
   apply h
   trivial
+
 
 example : False → ¬True := by
   intro h instHModUInt32Nat
   exact h
+  #print instHModUInt32Nat
+
+--Method 2
+example : False → ¬ True := by
+  intro hFalse hTrue
+  exact hFalse
 
 example : ¬False → True := by
   intro h

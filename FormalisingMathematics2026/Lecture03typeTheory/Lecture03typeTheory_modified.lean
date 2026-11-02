@@ -69,7 +69,7 @@ You can use the `def` command to define terms of a given type.
 def myFavoriteNumber : ℕ := 37
 def myFavoriteType : Type := ℕ
 
-#check myFavoriteNumber
+#check myFavoriteType
 
 example  : (myFavoriteNumber = 37) := by
   rw [myFavoriteNumber]
@@ -132,14 +132,19 @@ Now returning to quantifiers, if `α` is a type, we can quantify over `α` by
 writing `∀ a : α, ...` or `∃ a : α, ...`.
 -/
 
-
+--Method1
 example (x : ℝ) (hx: 0 < x) : x ≠ 0 := by
-  symm
-  exact (Std.ne_of_lt hx)
+  symm --reverses the current goal
+  exact (Std.ne_of_lt hx) --find ?a < ?b → ?a ≠ ?b
+--Method2
+example (x : ℝ) (hx : 0 < x) : x ≠ 0 := by
+  intro hx0
+  rw [hx0] at hx
+  exact lt_irrefl 0 hx
 
 example (x y z: ℝ) (hxz : x ≤ z) ( hy : 0 < y) : (x < z + y) := by
   exact Left.add_pos_of_nonneg_of_pos hxz hy
-
+--find this on loogle ?a ≤ ?b → 0 < ?c → ?a < ?b + ?c
 
 example : ∀ x : ℝ, x ^ 2 + 1 ≠ 0 := by
   intro x
@@ -162,8 +167,9 @@ Lean has defined a truncated subtraction on the natural numbers, so to Lean
 the proposition makes perfect sense when `x` is taken to be a natural number.
 -/
 
-example : ∀ x, x - 1 < x := by
-  sorry
+example : ∀ x : ℕ, 0 < x → x - 1 < x := by
+  intro x hx
+  exact Nat.sub_lt hx (Nat.succ_pos 0)
 
 example : ¬  (∀ x, x - 1 < x) := by
   intro h
@@ -264,15 +270,40 @@ Delete the `sorry`s and replace them with tactic proofs using the tactics
 learned so far (`exact`, `intro`, `apply`, `specialize`, `have`, `suffices`,
 `left`, `right`, `constructor`, `rcases`, `by_contra`, `by_cases`, `use`).
 -/
-
+/-=============================================================================-/
 example (α : Type*) (P : α → Prop) (h : ∀ a : α, ¬ P a) : ¬ ∃ a : α, P a := by
   sorry
+--Method1
+example : ∀ x : ℕ, 0 < x → x - 1 < x := by
+  intro x hx
+  exact Nat.sub_lt hx (Nat.succ_pos 0)
+  --  Nat.sub_lt needs two positivity proofs.
+  --  0 < x   -- supplied by hx
+  --  0 < 1   -- supplied by Nat.succ_pos 0
 
+/-============================================================================-/
 example (α : Type*) (P : α → Prop) (h : ¬ ∀ a : α, P a) : ∃ a : α, ¬ P a := by
   sorry
-
+--Method1
+example (α : Type*) (P : α → Prop) (h : ∀ a : α, ¬ P a) :
+    ¬ ∃ a : α, P a := by
+  intro hExists
+  rcases hExists with ⟨a, hPa⟩
+  exact h a hPa
+/-============================================================================-/
 example (α : Type*) (P : α → Prop) (h : ∃ a : α, ¬ P a) : ¬ ∀ a : α, P a := by
   sorry
-
+ example (α : Type*) (P : α → Prop) (h : ∃ a : α, ¬ P a) :
+    ¬ ∀ a : α, P a := by
+  intro hAll
+  rcases h with ⟨a, hNotPa⟩
+  exact hNotPa (hAll a)
+/-============================================================================-/
 example (α : Type*) (P : α → Prop) (h : ¬ ∃ a : α, P a) : ∀ a : α, ¬ P a := by
   sorry
+--Method1
+example (α : Type*) (P : α → Prop) (h : ¬ ∃ a : α, P a) :
+    ∀ a : α, ¬ P a := by
+  intro a hPa
+  apply h
+  use a

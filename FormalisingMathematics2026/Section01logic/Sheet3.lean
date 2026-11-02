@@ -33,36 +33,95 @@ and the following tactics may also be useful:
 
 -- Throughout this sheet, `P`, `Q` and `R` will denote propositions.
 variable (P Q R : Prop)
-
+/-===================================================================================-/
 example : ¬True → False := by
   sorry
-
+  ---Method-1
+  example : ¬True → False := by
+    intro h
+    have h1 : True := trivial
+    exact h h1
+/-===================================================================================-/
 example : False → ¬True := by
   sorry
-
+  --Method-1
+example : False → ¬ True := by
+  intro hFalse _
+  exact hFalse
+/-===================================================================================-//-===================================================================================-/
 example : ¬False → True := by
   sorry
-
+  --Method-1
+example : ¬ False → True := by
+  intro _
+  trivial
+/-===================================================================================-/
 example : True → ¬False := by
   sorry
-
+  --Method-1
+example : True → ¬ False := by
+  intro _
+  intro hFalse
+  exact hFalse
+/-===================================================================================-/
 example : False → ¬P := by
   sorry
-
+  --Method-1
+example : False → ¬P := by
+  intro hFalse _
+  exact hFalse
+/-===================================================================================-/
 example : P → ¬P → False := by
   sorry
-
+  --Method-1
+  example : P → ¬P → False := by
+    intro hP hNP
+    exact hNP hP
+/-===================================================================================-/
 example : P → ¬¬P := by
   sorry
-
+  --Method-1
+  example : P → ¬¬P := by
+    intro hP hNP
+    exact hNP hP
+/-===================================================================================-/
 example : (P → Q) → ¬Q → ¬P := by
   sorry
-
+  --Method-1
+  example : (P → Q) → ¬Q → ¬P := by
+    intro hPQ hNQ hP
+    have hQ : Q := hPQ hP
+    exact hNQ hQ
+    --Method-2
+  example (P Q : Prop) : (P → Q) → ¬ Q → ¬ P := by
+   intro hPQ hNQ
+   change P → False --change does not prove anything; it only rewrites the goal into a clearer form
+   intro hP
+   exact hNQ (hPQ hP)
+/-===================================================================================-/
 example : ¬¬False → False := by
   sorry
-
+  --Method-1
+example : ¬¬False → False := by
+  intro hNNF
+  apply hNNF
+  intro hF
+  exact hF
+/-===================================================================================-/
 example : ¬¬P → P := by
   sorry
-
+  --Method-1
+example (P : Prop) : ¬¬P → P := by
+  intro hNNP
+  by_contra hNP --when proving a proposition directly is difficult,
+                --but assuming its negation leads to a contradiction
+  exact hNNP hNP
+/-===================================================================================-/
 example : (¬Q → ¬P) → P → Q := by
   sorry
+  --Method-1
+example : (¬Q → ¬P) → P → Q := by
+  intro hNPQ hP
+  by_contra hNQ
+  have hNP : ¬P := hNPQ hNQ
+  exact hNP hP

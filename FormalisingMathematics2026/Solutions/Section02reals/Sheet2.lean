@@ -43,5 +43,5 @@ example : ∀ x : ℝ, ∃ y, x + y = 2 := by
 example : ∀ x : ℝ, ∃ y, x + y ≠ 2 := by
   intro x
   use 3 - x
-  ring_nf
-  norm_num
+  ring_nf --ring_nf normalizes the algebraic expression
+  norm_num --proves the numerical fact 3 ≠ 2

@@ -147,17 +147,27 @@ example : P → P := by
 This is called "Modus Ponens" by logicians. -/
 example : P → (P → Q) → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : P → (P → Q) → Q := by
+  intro hP hPQ
+  exact hPQ hP
 /-- `→` is transitive. That is, if `P → Q` and `Q → R` are true, then
 so is `P → R`. -/
 example : (P → Q) → (Q → R) → P → R := by
   sorry
+  --Method-1
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by
+  intro hPQ hQR hP
+  exact hQR (hPQ hP)
 
 /-- If `h : P → Q → R` with goal `⊢ R` and you `apply h`, you'll get
 two goals! Note that tactics operate on only the first goal. -/
 example : (P → Q → R) → (P → Q) → P → R := by
   sorry
-
+--Method-1
+example (P Q R : Prop) : (P → Q → R) → (P → Q) → P → R := by
+  intro hPQR hPQ hP
+  exact hPQR hP (hPQ hP)
 /-
 Here are some harder puzzles. They won't teach you anything new about
 Lean, they're just trickier. If you're not into logic puzzles
@@ -166,23 +176,65 @@ then you can just skip these and move onto the next sheet
 in this section, where you'll learn some more tactics.
 -/
 variable (S T : Prop)
-
+/-======================================================================================-/
 example : (P → R) → (S → Q) → (R → T) → (Q → R) → S → T := by
   sorry
-
+  --Method-1
+example (P Q R S T : Prop) : (P → R) → (S → Q) → (R → T) → (Q → R) → S → T := by
+  intro hPR hSQ hRT hQR hS
+  exact hRT (hQR (hSQ hS))
+/-======================================================================================-/
 example : (P → Q) → ((P → Q) → P) → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (P → Q) → ((P → Q) → P) → Q := by
+  intro hPQ hPQPQ
+  exact hPQ (hPQPQ hPQ)
+/-======================================================================================-/
 example : ((P → Q) → R) → ((Q → R) → P) → ((R → P) → Q) → P := by
   sorry
-
+  --Method-1
+example (P Q R : Prop) : ((P → Q) → R) → ((Q → R) → P) → ((R → P) → Q) → P := by
+  intro hPQR hQRP _
+  by_contra hNP  --To prove P, assume ¬P and derive a contradiction
+  apply hNP
+  apply hQRP
+  intro _   --Introduce the assumption, but do not give it a name because it will not be used
+  apply hPQR
+  intro hP
+  exact False.elim (hNP hP) --From False, False.elim proves any proposition, such as the current goal Q.
+/-======================================================================================-/
 example : ((Q → P) → P) → (Q → R) → (R → P) → P := by
   sorry
-
+  --Method-1
+example (P Q R : Prop) : ((Q → P) → P) → (Q → R) → (R → P) → P := by
+  intro hQP hQR hRP
+  by_contra hNP
+  apply hNP
+  apply hQP
+  intro hQP'
+  exact False.elim (hNP (hRP (hQR hQP')))
+/-======================================================================================-/
 example : (((P → Q) → Q) → Q) → P → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (((P → Q) → Q) → Q) → P → Q := by
+  intro hPQQ hP
+  apply hPQQ
+  intro hPQ
+  exact hPQ hP
+/-======================================================================================-/
 example :
     (((P → Q → Q) → (P → Q) → Q) → R) →
       ((((P → P) → Q) → P → P → Q) → R) → (((P → P → Q) → (P → P) → Q) → R) → R := by
   sorry
+--Method-1
+example (P Q R : Prop) :  (((P → Q → Q) → (P → Q) → Q) → R) →
+      ((((P → P) → Q) → P → P → Q) → R) → (((P → P → Q) → (P → P) → Q) → R) → R := by
+  intro _ h2 _ --ignore the first assumption, name the second assumption h2,ignore the third assumption
+  apply h2
+  intro hPQ2
+  intro _ _  --introduces the two P assumptions but ignores both
+  apply hPQ2
+  intro hP
+  exact hP

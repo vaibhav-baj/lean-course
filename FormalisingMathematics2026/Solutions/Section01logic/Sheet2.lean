@@ -38,7 +38,7 @@ example : True → True := by
 
 example : False → True := by
   intro h
-  trivial
+  cases h
 
 example : False → False := by
   intro h
@@ -56,7 +56,7 @@ example : False → P := by
 
 example : True → False → True → False → True → False := by
   intro h1 h2 h3 h4 h5
-  exact h4
+  exact h2
 
 example : P → (P → False) → False := by
   intro hP h
@@ -68,6 +68,11 @@ example : (P → False) → P → Q := by
   exfalso
   apply h1
   exact h2
+
+  --method 2
+example : (P → False) → P → Q := by
+  intro h1 h2
+  exact False.elim (h1 h2)
 
 example : (True → False) → P := by
   intro h

@@ -53,16 +53,54 @@ example : False → P := by
   intro h
   exfalso
   exact h
-
+/-======================================================================================-/
 example : True → False → True → False → True → False := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : True → False → True → False → True → False := by
+  intro h1 h2 h3 h4 h5
+  exact h2
+  --Method-2
+example (P Q : Prop) : True → False → True → False → True → False := by
+  intro h1 h2 h3 h4 h5
+  exfalso --Change the current goal into False
+  exact h2
+  --Method-3
+example (P Q : Prop) : True → False → True → False → True → False := by
+  intro h1 h2 h3 h4 h5
+  exfalso
+  apply h2
+  --Method-4
+example : True → False → True → False → True → False := by
+  intro _ hFalse _ _ _
+  exact hFalse
+/-======================================================================================-/
 example : P → (P → False) → False := by
   sorry
-
+  --Method-1
+example (P : Prop) : P → (P → False) → False := by
+  intro hP hPF
+  exact hPF hP
+  --Method-2
+example (P : Prop) : P → (P → False) → False := by
+  intro hP hPF
+  exfalso
+  exact hPF hP
+/-======================================================================================-/
 example : (P → False) → P → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (P → False) → P → Q := by
+  intro hPF hP
+  exfalso
+  exact hPF hP
+  --Method-2
+example (P Q : Prop) : (P → False) → P → Q := by
+  intro hPF hP
+  exfalso
+  apply hPF
+  exact hP
+/-======================================================================================-/
 example : (True → False) → P := by
   intro h1
   have h3 : False := by

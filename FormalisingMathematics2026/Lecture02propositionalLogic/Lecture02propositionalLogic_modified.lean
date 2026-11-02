@@ -47,8 +47,11 @@ for beginners. For example, if you put your cursor just before the following
 `sorry`, then the infoview will display `P → Q → R` instead of `P → (Q → R)`.
 -/
 
-example : P → (Q → R) := by
-  sorry
+example (h : P → (Q → R)) : P → (Q → R) := by
+  intro hP
+  intro hQ
+  exact h hP hQ
+
 
 example (hq : Q) : ( P -> Q ) := by
   intro hP
@@ -301,8 +304,9 @@ example : P → (P → Q) → Q := by
 
 
 /-- `→` is transitive. -/
-example : (P → Q) → (Q → R) → P → R := by
-  sorry
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by
+  intro hPQ hQR hP
+  exact hQR (hPQ hP)
 
 /-- If `h : P → Q → R` with goal `⊢ R`, then `apply h` will give two goals! -/
 example : (P → Q → R) → (P → Q) → P → R := by
@@ -330,10 +334,18 @@ example : P ∧ Q → Q ∧ P := by
 
 /-- `∧` is transitive. -/
 example : P ∧ Q → Q ∧ R → P ∧ R := by
-  sorry
+ intro h₁ h₂
+ constructor
+ · exact h₁.left
+ · exact h₂.right
 
 example : P ∨ Q → (P → R) → (Q → R) → R := by
-  sorry
+  intro hPQ hPR hQR
+  rcases hPQ with hP | hQ
+  · apply hPR
+    exact hP
+  · apply hQR
+    exact hQ
 
 example : (P → Q) → P ∨ R → Q ∨ R := by
   sorry

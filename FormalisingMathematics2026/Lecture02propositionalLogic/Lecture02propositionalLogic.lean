@@ -48,8 +48,40 @@ for beginners. For example, if you put your cursor just before the following
 -/
 
 example : P → (Q → R) := by
-  sorry
+ sorry
+ --Method-1
+example (P Q R : Prop) (h : P → Q → R) : P → Q → R := by
+  intro hP hQ
+  exact h hP hQ
 
+example (P Q R : Prop) (hr : R) : P → Q → R := by
+  intro hp
+  intro hq
+  exact hr
+-- hr : R must appear before the : of the theorem statement.
+--It gives you the proof needed for the final goal R
+ --Method-2
+ example (P Q R : Prop) (h : P → Q → R) : P → Q → R := by
+  intro hp
+  intro hq
+  exact h hp hq
+
+example (P Q R : Prop) : ((P → Q) → R) → (P→(Q → R)) 
+         ∧ (P → (Q → R)) → ((P→Q) → R):= by
+   intro h1 h2
+   
+   intro hp hq
+   apply h1
+   intro hPtoQ
+   exact hPtoQ hp hq
+   intro hp hq
+   apply h2 hp hq
+
+
+
+
+
+--hp proves P, hq proves Q, h hp hq proves R
 /-
 And (`∧`) and or (`∨`) are associative mathematically, but in Lean this
 is a theorem that needs to be proved. This means that `P ∧ (Q ∧ R)` and
@@ -98,18 +130,29 @@ is `have` and `suffices`. Both allow you to specify an intermediate goal. With
 in the proof of the original goal. With `suffices`, you first prove the original
 goal from the intermediate goal, and then prove the intermediate goal.
 -/
-
+/-================================================================================-/
 example : Q := by
   have hP : P := by
     sorry
   sorry
-
+--Method-1
+example (hP : P) (hPQ : P → Q) : Q := by
+  have p : P := by  --have creates an intermediate fact that you can use later
+    exact hP     -- hP is a proof of P
+  exact hPQ p    -- hPQ is a rule: if P holds, then Q holds
+/-================================================================================-/
 example : Q := by
   suffices hP : P by
     sorry
   sorry
+--Method-1
+  example (P Q : Prop) (hP0 : P) (hPQ : P → Q) : Q := by
+   suffices hP : P by --To prove Q, it is enough to prove P.
+                      -- Assume hP : P for now, prove Q, and then prove P
+    exact hPQ hP
+   exact hP0
 
-/-
+/-To prove Q, it is enough to prove P. Assume hP : P for now, prove Q, and then prove P
 When the goal is of the form `P ∨ Q`, you can choose between proving `P` and
 proving `Q`. Once you know which side you want to prove, you can lock in your
 decision with the tactics `left` and `right`. The tactic `left` will replace
@@ -223,63 +266,231 @@ learned so far (`exact`, `intro`, `apply`, `specialize`, `have`, `suffices`,
 
 /-- If we know `P`, and we also know `P → Q`, we can deduce `Q`.
 This is called "modus ponens" by logicians. -/
+/-=============================================================================-/
 example : P → (P → Q) → Q := by
-  sorry
+ sorry
+
+ --Method-1
+ example : P → (P → Q) → Q := by
+  intro hP hPQ
+  exact hPQ hP --If P is true, and P → Q is true, then Q is true
+
+  --Method-2
+  example (P Q : Prop) : P → (P → Q) → Q := by
+   intro hP hPQ
+   apply hPQ --apply uses a rule whose conclusion matches your current goal
+   exact hP
+
+/-=============================================================================-/
 
 /-- `→` is transitive. -/
 example : (P → Q) → (Q → R) → P → R := by
   sorry
+--method-1
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by
+  intro hPQ hQR hP
+  have hQ : Q := by
+    exact hPQ hP
+  exact hQR hQ --Use the implication hPQ with the proof hP to obtain a proof of Q
 
+--Method-2
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by
+  intro hPQ hQR hP
+  exact hQR (hPQ hP) --apply hPQ to hP to obtain Q, then apply hQR to that
+                      --result to obtain R, which exactly matches the goal.
+
+--Method-3
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by
+  intro hPQ hQR hP
+  apply hQR --apply works backward from the goal
+  apply hPQ
+  exact hP
+/-===============================================================================-/
 /-- If `h : P → Q → R` with goal `⊢ R`, then `apply h` will give two goals! -/
 example : (P → Q → R) → (P → Q) → P → R := by
   sorry
 
+--Method-1
+example : (P → Q → R) → (P → Q) → P → R := by
+  intro hPQR hPQ hP
+  have hQ : Q := by
+    exact hPQ hP
+  exact hPQR hP hQ
+
+--Method-2
+example (P Q R : Prop) (hPQR : P → Q → R) (hPQ : P → Q) (hP : P) : R := by
+  apply hPQR
+  exact hP
+  exact hPQ hP
+/-=============================================================================-/
 /-- `∨` is symmetric. -/
 example : P ∨ Q → Q ∨ P := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : P ∨ Q → Q ∨ P := by
+  intro h
+  cases h with
+  | inl hp => exact Or.inr hp   --inl means the left side of the disjunction
+  | inr hq => exact Or.inl hq --use the proof hq of Q to prove
+                              --the left side of the disjunction Q ∨ R
+  --Method-2
+ example (P Q : Prop) : P ∨ Q → Q ∨ P := by
+  intro h          --h is a proof of P ∨ Q
+  exact Or.symm h  --Or.symm swaps the two sides of an Or
+/-=============================================================================-/
 /-- `∧` is symmetric. -/
 example : P ∧ Q → Q ∧ P := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : P ∧ Q → Q ∧ P := by
+  intro h
+  cases h with
+  | intro hp hq => exact And.intro hq hp
+  --Method-2
+example (P Q : Prop) : P ∧ Q → Q ∧ P := by
+  intro h
+  exact And.symm h
+/-=============================================================================-/
 /-- `∧` is transitive. -/
 example : P ∧ Q → Q ∧ R → P ∧ R := by
   sorry
-
+--Method-1
+example (P Q R : Prop) : P ∧ Q → Q ∧ R → P ∧ R := by
+  intro hPQ hQR
+  cases hPQ with  --unpack the proof of P ∧ Q into two hypotheses
+  | intro hP hQ => cases hQR with
+    | intro _ hR => exact And.intro hP hR
+/-=============================================================================-/
 example : P ∨ Q → (P → R) → (Q → R) → R := by
   sorry
-
+  --Method-1
+example (P Q R : Prop) : P ∨ Q → (P → R) → (Q → R) → R := by
+  intro hPQ hPR hQR
+  cases hPQ with
+  | inl hP => exact hPR hP --hPR hP: “I have P, so now I can prove R"
+  | inr hQ => exact hQR hQ
+  --Method-2
+example (P Q R : Prop) : P ∨ Q → (P → R) → (Q → R) → R := by
+  intro hPQ hPR hQR
+  apply Or.elim hPQ
+  · exact hPR  --hPR: “If I get P, I can prove R.”
+  · exact hQR
+/-======================================================================================-/
 example : (P → Q) → P ∨ R → Q ∨ R := by
   sorry
-
+  --Method-1
+example (P Q R : Prop) : (P → Q) → P ∨ R → Q ∨ R := by
+  intro hPQ hPR
+  cases hPR with
+  | inl hP => exact Or.inl (hPQ hP)
+  | inr hR => exact Or.inr hR
+  --Method-2
+example (P Q R : Prop) : (P → Q) → P ∨ R → Q ∨ R := by
+  intro hPQ hPR
+  apply Or.elim hPR  --hPR says either P or R. Or.elim handles those two cases
+  · exact fun hP => Or.inl (hPQ hP) --Define a function that takes hP : P
+                                    -- and returns a proof of Q ∨ R.
+  ·                                 -- exact fun proofOfP => Or.inl (hPQ proofOfP)
+    exact fun hR => Or.inr hR
+/-======================================================================================-/
 example : P → True := by
   sorry
-
+  --Method-1
+example (P : Prop) : P → True := by
+  intro hP
+  exact True.intro  --True.intro is the built-in proof of True
+  --Method-2
+example (P : Prop) : P → True := by
+  intro hP
+  exact trivial  --Use trivial when the current goal is obviously true
+/-======================================================================================-/
 example : False → P := by
   sorry
-
+  --Method-1
+example (P : Prop) : False → P := by
+  intro hF
+  exact False.elim hF  --False.elim is the built-in proof of False → P
+  --Method-2
+example (P : Prop) : False → P := by
+  intro hF
+  exact hF.elim  --Use .elim when the current goal is obviously false
+/-======================================================================================-/
 example : ¬ True → P := by
   sorry
-
+  --Method-1
+example (P : Prop) : ¬ True → P := by
+  intro hNT
+  exact False.elim (hNT True.intro) --False.elim is the built-in proof of False → P
+  --Method-2
+example (P : Prop) : ¬ True → P := by
+  intro hNT
+  have hFalse : False := hNT True.intro --hNT True.intro proves False
+  exact hFalse.elim --Use .elim when the current goal is obviously false
+/-======================================================================================-/
 example : P → ¬ False := by
   sorry
-
+  --Method-1
+example (P : Prop) : P → ¬ False := by
+  intro hP hFalse
+  exact hFalse.elim  --Use .elim when the current goal is obviously false
+  --Method-2
+example (P : Prop) : P → ¬ False := by
+  intro hP
+  exact fun hFalse => hFalse.elim  --Use .elim when the current goal is obviously false
+/-======================================================================================-/
 example : ¬ P → P → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : ¬ P → P → Q := by
+  intro hNP hP
+  exact False.elim (hNP hP) --False.elim is the built-in proof of False → Q
+/-======================================================================================-/
 /-- If we know `P → Q`, and we also know `¬ Q`, we can deduce `¬ P`.
 This is called "modus tollens" by logicians. -/
 example : (P → Q) → ¬ Q → ¬ P := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (P → Q) → ¬ Q → ¬ P := by
+  intro hPQ hNQ hP
+  exact hNQ (hPQ hP) --hPQ hP proves Q, and hNQ proves ¬ Q, so we have a contradiction
+/-======================================================================================-/
 example : (¬ Q → ¬ P) → P → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (¬ Q → ¬ P) → P →  Q := by
+  intro hNQNP hP
+  by_contra hNQ
+  exact hNQNP hNQ hP --hNQNP proves ¬ Q → ¬ P, and hNQ proves ¬ Q, so we have a contradiction
+/-======================================================================================-/
 example : (P → Q) → ((P → Q) → P) → Q := by
   sorry
-
+  --Method-1
+example (P Q : Prop) : (P → Q) → ((P → Q) → P) → Q := by
+  intro hPQ hP
+  exact hPQ (hP hPQ) --hP proves (P → Q) → P, and hPQ proves P → Q, so we have a proof of P
+/-======================================================================================-/
 example : ((P → Q) → R) → ((Q → R) → P) → ((R → P) → Q) → P := by
   sorry
+  --Method-1
+example (P Q R : Prop) : ((P → Q) → R) → ((Q → R) → P) → ((R → P) → Q) → P := by
+  intro hPQR hQRP _ --The third hypothesis is not needed, so we can use `_` to ignore it
+  by_contra hNP --We will prove P by contradiction. Assume ¬ P and derive a contradiction.
+  apply hNP
+  apply hQRP
+  intro _
+  apply hPQR
+  intro hP
+  exact False.elim (hNP hP)
 
+/-======================================================================================-/
 example : ((Q → P) → P) → (Q → R) → (R → P) → P := by
   sorry
+--Method-1
+example (P Q R : Prop) : ((Q → P) → P) → (Q → R) → (R → P) → P := by
+  intro hQPP hQR hRP
+  by_contra hNP --We will prove P by contradiction. Assume ¬ P and derive a contradiction.
+  apply hNP
+  apply hQPP
+  intro hQP
+  exact False.elim (hNP (hRP (hQR hQP))) --hQR hQP proves R,
+  --and hRP proves R → P, so we have a proof of P, which contradicts hNP

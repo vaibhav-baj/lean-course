@@ -61,9 +61,18 @@ example : P ∧ Q → P := by
 
 example : P ∧ Q → Q := by
   sorry
+  --Method-1
+example : P ∧ Q → Q := by
+  intro h
+  exact h.right
 
 example : (P → Q → R) → P ∧ Q → R := by
   sorry
+  --Method-1
+example : (P → Q → R) → P ∧ Q → R := by
+  intro hPQR hPQ
+  rcases hPQ with ⟨hP, hQ⟩
+  exact hPQR hP hQ
 
 example : P → Q → P ∧ Q := by
   intro hP hQ
@@ -83,20 +92,56 @@ example : P → Q → P ∧ Q := by
 example : P → Q → P ∧ Q := by
   intro hP hQ
   constructor <;> assumption
-
+/-===================================================================================-/
 /-- `∧` is symmetric -/
 example : P ∧ Q → Q ∧ P := by
   sorry
-
+--Method-1
+example : P ∧ Q → Q ∧ P := by
+  intro h
+  rcases h with ⟨left, right⟩ --Destructure an existing hypothesis according to its constructor
+  constructor --constructor builds a proof of a goal whose type has a constructor, usually ∧ or ↔
+  · exact right
+  · exact left
+/-===================================================================================-/
 example : P → P ∧ True := by
   sorry
+  --Method-1
+example : P → P ∧ True := by
+  intro h
+  constructor
+  · exact h
+  · trivial
 
+/-===================================================================================-/
 example : False → P ∧ False := by
   sorry
-
+--Method-1
+example : False → P ∧ False := by
+  intro h
+  constructor
+  · trivial
+  · exact h
+/-===================================================================================-/
 /-- `∧` is transitive -/
 example : P ∧ Q → Q ∧ R → P ∧ R := by
   sorry
+  --Method-1
+  example : P ∧ Q → Q ∧ R → P ∧ R := by
+    intro hPQ hQR
+    rcases hPQ with ⟨hP, hQ⟩
+    rcases hQR with ⟨hQ', hR⟩
+    constructor
+    · exact hP
+    · exact hR
 
+/-===================================================================================-/
 example : (P ∧ Q → R) → P → Q → R := by
   sorry
+  --Method-1
+  example : (P ∧ Q → R) → P → Q → R := by
+    intro hPQR hP hQ
+    apply hPQR
+    constructor
+    · exact hP
+    · exact hQ
