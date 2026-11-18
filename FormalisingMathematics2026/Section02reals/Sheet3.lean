@@ -124,5 +124,9 @@ example {a : ℕ → ℝ} {t : ℝ} (ha : TendsTo a t) : TendsTo (fun n => -a n)
 -- or |a - b| = |b - a| or something like that.
 -- Leave this for now and try sheet 4, where you'll learn how to discover these things.
 -- We'll come back to this example on sheet 5.
-
+example {a : ℕ → ℝ} {t : ℝ} (ha : TendsTo a t) : TendsTo (fun n => -a n) (-t) := by
+  intro ε hε
+  rw [tendsTo_def] at ha ⊢
+  specialize ha ε hε
+  cases ha with B hB
 end Section2sheet3

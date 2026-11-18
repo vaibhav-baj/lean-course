@@ -166,10 +166,17 @@ have type `ℕ`, even though the proposition involves subtraction. This is becau
 Lean has defined a truncated subtraction on the natural numbers, so to Lean
 the proposition makes perfect sense when `x` is taken to be a natural number.
 -/
-
+/-========================================================-/
 example : ∀ x : ℕ, 0 < x → x - 1 < x := by
   intro x hx
   exact Nat.sub_lt hx (Nat.succ_pos 0)
+--Method-2
+example : ∀ x : ℕ, 0 < x → x - 1 < x := by
+  intro x hx
+  apply Nat.sub_lt
+  exact hx
+  exact Nat.succ_pos 0
+ /-========================================================-/
 
 example : ¬  (∀ x, x - 1 < x) := by
   intro h

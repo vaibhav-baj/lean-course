@@ -31,11 +31,20 @@ example : ∀ a b : ℝ, ∃ x, (a + b) ^ 3 = a ^ 3 + x * a ^ 2 * b + 3 * a * b 
   use 3
   ring
 
-example : ∃ x : ℝ, ∀ y, y + y = x * y := by
-  sorry
+example : ∃ x : ℝ, ∀ y : ℝ, y + y = x * y := by
+  use (2 : ℝ)
+  intro y
+  ring
 
 example : ∀ x : ℝ, ∃ y, x + y = 2 := by
-  sorry
+  intro x
+  use (2 - x)
+  ring
 
 example : ∀ x : ℝ, ∃ y, x + y ≠ 2 := by
-  sorry
+  intro x
+  use 3 - x
+  have hsum : x + (3 - x) = (3 : ℝ) := by
+    ring
+  rw [hsum]
+  norm_num

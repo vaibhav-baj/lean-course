@@ -129,6 +129,13 @@ example (s t : Set α) : s ∩ t ⊆ s ∪ t := by
   left
   exact has
 
+-- Method-1
+example (s t : Set α) : s ∩ t ⊆ s ∪ t := by
+  intro a ha
+  have has : a ∈ s := ha.left
+  have hat : a ∈ t := ha.right
+  left
+  exact has
 /-
 One point of subtlety is that even though `s ⊆ t` is definitionally equal to
 `∀ a, a ∈ s → a ∈ t`, the actual definition in mathlib is `∀ ⦃a⦄, a ∈ s → a ∈ t`
@@ -212,7 +219,7 @@ variable (s t u v : Set α)
 example : s ⊆ s := by
   sorry
 
-example : s ⊆ t → t ⊆ u → s ⊆ u := by
+example :  s ⊆ t → t ⊆ u → s ⊆ u := by
   sorry
 
 example : s ⊆ s ∪ t := by

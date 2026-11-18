@@ -44,6 +44,14 @@ theorem mythm (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := by
   apply h
   exact hP
 
+theorem mythm1 (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := by
+  refine fun hnQ ↦ ?_
+  refine fun hP ↦  ?_
+  refine hnQ ?_
+  refine h ?_
+  refine hP
+
+
 example (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := by
   refine fun hnQ ↦ ?_
   refine fun hP ↦ ?_
@@ -88,9 +96,13 @@ example (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P :=
   fun hnQ ↦ ( fun hP ↦ ( hnQ (h hP) ) )
 
 
-
-
-
+example (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := by
+  intro hPQ hnQ
+  exact hPQ (h hnQ)
+example (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := by
+  intro hnQ 
+  intro hP
+  exact hnQ (h hP)  
 
 
 example (P Q : Prop) (h : P → Q) : ¬ Q → ¬ P := fun hnQ ↦
@@ -187,13 +199,46 @@ variable (P Q R : Prop)
 --   intro hP hPQ
 --   exact (hPQ hP)
 
--- example : P → (P → Q) → Q := by
---   refine fun hP => (by refine fun hPQ ↦ (by refine hPQ hP))
+example : P → (P → Q) → Q := by
+  refine fun hP => (by refine fun hPQ ↦ (by refine hPQ hP))
+/-=========================================================-/
+--Tactice Mode
+example : P → (P → Q) → Q := by
+  intro hP hPQ
+  apply hPQ
+  exact hP
+
+--Term Mode
+
+example : P → (P → Q) → Q := by
+  refine fun hP => ?_ --Prove (P → Q) → Q, with hP : P
+  refine fun hPQ => ?_ --Prove Q, with hP : P and hPQ : P → Q
+  refine hPQ ?_ --Prove P, because hPQ needs a P to produce Q
+  exact hP   --Uses the available hP : P
+--step-1
+example : P → (P → Q) → Q := by
+  refine fun hP => (by
+    refine fun hPQ => ?_
+    refine hPQ ?_
+    exact hP)
+--step-2
+example : P → (P → Q) → Q := by
+  refine fun hP => (by
+    refine fun hPQ => (by
+      refine hPQ ?_
+      exact hP))
+--step-3
+example : P → (P → Q) → Q := by
+  refine fun hP => (by
+    refine fun hPQ => (by
+      refine hPQ hP))
 
 example : P → (P → Q) → Q :=
   fun hP => (fun hPQ ↦ (hPQ hP))
-
-example : P → (P → Q) → Q :=
+/-============================================================-/
+example : P → (P → Q) → Q :=by
+  intro hP hPQ
+  exact hPQ hP
 
   sorry
 
