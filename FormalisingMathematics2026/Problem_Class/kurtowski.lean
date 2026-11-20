@@ -28,8 +28,7 @@ the proof of Kuratowski's theorem.
 2. *`G` has no `K₅`- or `K₃,₃`-subdivision;*
 3. *`G` has no `K₅`- or `K₃,₃`-minor.*
 
-The equivalence (1) ↔ (2) is the theorem of last semester, and (1) ↔ (3) is proved in Section 4
-of the notes (via Tutte's Wheel Theorem). Section 1 proves (2) ↔ (3), i.e. that the "minor
+The equivalence (1) ↔ (2) is the theorem of last semester, and (1) ↔ (3) is proved in Section 4 (Tutte's Wheel Theorem). Section 1 proves (2) ↔ (3), i.e. that the "minor
 version" and the "subdivision version" of Kuratowski's theorem are equivalent. The direction
 (3) → (2) is Remark 1.1 (2) (*a subdivision gives a minor*); the direction (2) → (3) is
 Proposition 1.5 together with Proposition 1.6.
@@ -272,13 +271,6 @@ theorem deleteEdge_adj (e : Sym2 V) (a b : V) :
     (G.deleteEdges {e}).Adj a b ↔ G.Adj a b ∧ s(a, b) ≠ e := by
   rw [deleteEdges_adj, Set.mem_singleton_iff]
 
-/-- The deleted edge is gone. -/
-theorem not_adj_deleteEdges_self (u v : V) : ¬ (G.deleteEdges {s(u, v)}).Adj u v := by
-  intro h
-  rw [deleteEdge_adj] at h
-  rcases h with ⟨-, h⟩
-  apply h
-  rfl
 
 /-- `G \ e` is a subgraph of `G`. (This is `deleteEdges_le` in Mathlib.) -/
 example (s : Set (Sym2 V)) : G.deleteEdges s ≤ G := by
@@ -307,17 +299,23 @@ graph has no loops, so this case does not arise.
 
 /-- `G / uv`: contract the edge `uv` to the vertex `u`. -/
 def contract (u v : V) : SimpleGraph {w : V // w ≠ v} where
-  Adj a b := a.1 ≠ b.1 ∧ (G.Adj a.1 b.1 ∨ (a.1 = u ∧ G.Adj v b.1) ∨ (b.1 = u ∧ G.Adj a.1 v))
+  Adj a b :=
+    a.1 ≠ b.1 ∧
+      (G.Adj a.1 b.1 ∨
+        (a.1 = u ∧ G.Adj v b.1) ∨
+        (b.1 = u ∧ G.Adj a.1 v))
+
   symm := ⟨by
     rintro a b ⟨hab, h⟩
-    refine ⟨fun h' ↦ hab h'.symm, ?_⟩
+    refine ⟨hab.symm, ?_⟩
     rcases h with h | ⟨ha, hb⟩ | ⟨hb, ha⟩
     · exact Or.inl (G.adj_symm h)
     · exact Or.inr (Or.inr ⟨ha, G.adj_symm hb⟩)
     · exact Or.inr (Or.inl ⟨hb, G.adj_symm ha⟩)⟩
+
   loopless := ⟨by
-    rintro a ⟨hab, -⟩
-    exact hab rfl⟩
+    rintro a ⟨haa, _⟩
+    exact haa rfl⟩
 
 /-- The definition of adjacency in `G / uv`, as a rewriting rule. -/
 theorem contract_adj (u v : V) (a b : {w : V // w ≠ v}) :

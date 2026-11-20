@@ -443,27 +443,6 @@ theorem nbrsIn_subset (U : Finset V) (v : V) : G.nbrsIn U v ⊆ U := by
   rcases hw with ⟨hadj, hwU⟩
   exact hwU
 
-theorem nbrsIn_subset_neighborFinset (U : Finset V) (v : V) :
-    G.nbrsIn U v ⊆ G.neighborFinset v := by
-  intro w hw
-  rw [mem_nbrsIn] at hw
-  rcases hw with ⟨hadj, hwU⟩
-  rw [mem_neighborFinset]
-  exact hadj
-
-/-- In `G[V] = G` the neighbours of `v` are all neighbours of `v`. -/
-theorem nbrsIn_univ (v : V) : G.nbrsIn univ v = G.neighborFinset v := by
-  apply Finset.ext
-  intro w
-  rw [mem_nbrsIn, mem_neighborFinset]
-  constructor
-  · intro h
-    rcases h with ⟨hadj, hw⟩
-    exact hadj
-  · intro h
-    constructor
-    · exact h
-    · exact mem_univ w
 
 /-- A vertex is not its own neighbour, so `d_{G[U]}(v) ≤ |U| - 1`.
 
@@ -550,6 +529,7 @@ theorem isKConnected_def {W : Type*} [Fintype W] (H : SimpleGraph W) (k : ℕ) :
     H.IsKConnected k ↔
       k < Fintype.card W ∧ ∀ X : Set W, X.ncard < k → (H.induce Xᶜ).Connected := by
   rfl
+
 
 /-- A `k`-connected graph has more than `k` vertices. -/
 example {W : Type*} [Fintype W] (H : SimpleGraph W) (k : ℕ) (h : H.IsKConnected k) :
@@ -704,15 +684,37 @@ Solutions are at the end of the file.
 
 /-- 1. Adjacent vertices are neighbours of each other. -/
 example (x y : V) (h : G.Adj x y) : y ∈ G.neighborFinset x ∧ x ∈ G.neighborFinset y := by
-  sorry
+ sorry
+--solved
+example (x y : V) (h : G.Adj x y) : y ∈ G.neighborFinset x ∧ x ∈ G.neighborFinset y := by
+  rw [mem_neighborFinset, mem_neighborFinset]
+  constructor
+  · exact h
+  · exact G.adj_symm h
+
 
 /-- 2. Non-adjacent vertices do not form an edge of `G[U]`. -/
 example (U : Finset V) (x y : V) (h : ¬ G.Adj x y) : s(x, y) ∉ G.edgesIn U := by
   sorry
 
+example (U : Finset V) (x y : V) (h : ¬ G.Adj x y) : s(x, y) ∉ G.edgesIn U := by
+  intro he
+  rw [mk_mem_edgesIn] at he
+  rcases he with ⟨hadj, hx, hy⟩
+  exact h hadj
+
 /-- 3. A smaller vertex set contains fewer neighbours. -/
 example (U W : Finset V) (v : V) : G.nbrsIn (U ∩ W) v ⊆ G.nbrsIn U v := by
   sorry
+example (U W : Finset V) (v : V) : G.nbrsIn (U ∩ W) v ⊆ G.nbrsIn U v := by
+  intro w hw
+  rw [mem_nbrsIn, mem_inter] at hw
+  rw [mem_nbrsIn]
+  rcases hw with ⟨hadj, hwU, hwW⟩
+  constructor
+  · exact hadj
+  · exact hwU
+
 
 /-- 4. If `v ∈ U` and `w` is a neighbour of `v` in `G[U]`, then `vw` is an edge of `G[U]`.
 (This is used in `card_edgesIn_erase`, the next big step of `mader.lean`.) -/
@@ -720,9 +722,23 @@ example (U : Finset V) (v w : V) (hv : v ∈ U) (hw : w ∈ G.nbrsIn U v) :
     s(v, w) ∈ G.edgesIn U := by
   sorry
 
+example (U : Finset V) (v w : V) (hv : v ∈ U) (hw : w ∈ G.nbrsIn U v) :
+    s(v, w) ∈ G.edgesIn U := by
+  rw [mem_nbrsIn] at hw
+  rcases hw with ⟨hadj, hwU⟩
+  rw [mk_mem_edgesIn]
+  exact ⟨hadj, hv, hwU⟩
+
 /-- 5. Being neighbours inside `U` is symmetric. -/
 example (U : Finset V) (v w : V) (hv : v ∈ U) (hw : w ∈ G.nbrsIn U v) : v ∈ G.nbrsIn U w := by
   sorry
+example (U : Finset V) (v w : V) (hv : v ∈ U) (hw : w ∈ G.nbrsIn U v) : v ∈ G.nbrsIn U w := by
+  rw [mem_nbrsIn] at hw
+  rcases hw with ⟨hadj, hwU⟩
+  rw [mem_nbrsIn]
+  constructor
+  · exact G.adj_symm hadj
+  · exact hv
 
 /-- 6. An edge of `G[U]` and of `G[W]` is an edge of `G[U ∩ W]`. -/
 example (U W : Finset V) (x y : V) (hU : s(x, y) ∈ G.edgesIn U) (hW : s(x, y) ∈ G.edgesIn W) :
